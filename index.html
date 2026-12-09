@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA Rules Q&amp;A</title>
+<meta name="claude:search" content="A rules question-and-answer bank for the Gundam Assemble tabletop game, with every answer tied to a section and page of the Core Rulebook v1.2. Browse and search questions by topic, tap to reveal answers, or switch to quiz mode to test yourself and track misses. Like a judge's FAQ or rules flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a judge's pocket reference — crisp, factual, fast on a phone.
+   IDEA: a Federation briefing card deck; each ruling is a card with its rule stamp.
+   PICTURE: the working deck itself sits at the top under a modest title.
+   COLOUR/TYPE: Gundam tricolour — white ground, federation blue, red accent, yellow stamp; Chakra Petch titles, Inter body.
+   LAYOUT: one calm column up to 760px; sticky search/filter bar; cards stack. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0b1020);--card:light-dark(#fff,#141b30);--ink:light-dark(#121826,#e8ecf6);--mute:light-dark(#5b6478,#9aa4bd);
+--line:light-dark(#dde2ee,#26304a);--blue:light-dark(#1d4fb8,#6f9bff);--blue-bg:light-dark(#e7eefc,#1a2650);--red:light-dark(#c8202f,#ff6b78);--yel:#f5c400;--good:light-dark(#11804a,#4fd18e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tt{font-family:"Chakra Petch",Inter,sans-serif}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:22px 0 18px;border-bottom:5px solid var(--red);position:relative}
+.top::after{content:"";position:absolute;right:max(4vw,14px);bottom:-5px;width:46px;height:5px;background:var(--yel)}
+.top h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05}
+.top p{margin:6px 0 0;font-size:14px;opacity:.9}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--blue)}
+:root[data-theme=dark] .tabs button[aria-pressed=true]{color:#1d4fb8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-pressed=true]{color:#1d4fb8}}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Gundam Assemble Rules Q&amp;A</h1>
+  <p id="sub">Every answer cites the Official Core Rulebook v1.2 (updated 6 Nov 2026) by section and page.</p>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button id="tBrowse" aria-pressed="true">Browse</button>
+    <button id="tQuiz" aria-pressed="false">Quiz me</button>
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.srch{display:flex;gap:8px}
+.srch input{flex:1;min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.srch button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.count{font-size:13px;color:var(--mute);margin:4px 0 0}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="srch">
+    <input id="q" type="search" placeholder="Search: shields, push, line of sight…" aria-label="Search questions">
+    <button id="openAll">Show all</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Topics"></div>
+  <p class="count" id="count"></p>
+</div></div>
+
+<style>
+main{padding:14px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.card button.qb{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:14px 14px 12px;cursor:pointer;min-height:44px;align-items:flex-start}
+.num{flex:none;font:700 13px/1 "Chakra Petch",sans-serif;color:var(--blue);background:var(--blue-bg);border-radius:6px;padding:5px 6px;margin-top:2px}
+.qt{font-weight:600}
+.cat{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:2px}
+.ans{display:none;padding:0 14px 14px 52px}
+.card.open .ans{display:block}
+.ans p{margin:0 0 10px}
+.ref{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-left:4px solid var(--yel);background:var(--blue-bg);padding:6px 10px;border-radius:0 8px 8px 0}
+.ref b{font:700 13px "Chakra Petch",sans-serif;color:var(--red);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:8px!important}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+@media(max-width:600px){.ans{padding-left:14px}}
+</style>
+<main><div class="wrap">
+  <section id="browse"></section>
+
+<style>
+#quiz{display:none}
+.qz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.qz .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.qz h2{font-size:clamp(20px,5vw,26px);line-height:1.2;margin:12px 0 16px;text-wrap:balance}
+.qz .ans{display:none;padding:0;margin:0 0 16px}
+.qz.show .ans{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 120px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.row .pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.row .ok{background:var(--good);border-color:var(--good);color:#fff}
+.row .no{background:var(--red);border-color:var(--red);color:#fff}
+.score{display:flex;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.score div{flex:1 1 90px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font:700 26px/1.1 "Chakra Petch",sans-serif}
+.score span{font-size:12px;color:var(--mute)}
+.qopts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.qopts button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer}
+.qopts button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:600}
+</style>
+  <section id="quiz">
+    <div class="qz" id="qz">
+      <div class="meta"><span id="qzCat"></span><span id="qzNum"></span></div>
+      <h2 id="qzQ"></h2>
+      <div class="ans" id="qzA"></div>
+      <div class="row" id="qzBtns"></div>
+    </div>
+    <div class="score">
+      <div><b id="sOk">0</b><span>Got it</span></div>
+      <div><b id="sNo">0</b><span>Missed</span></div>
+      <div><b id="sLeft">0</b><span>Left in round</span></div>
+    </div>
+    <div class="qopts">
+      <button id="onlyMissed" aria-pressed="false">Missed only</button>
+      <button id="reset">Reset score</button>
+    </div>
+    <p class="count">Quiz uses the topic filter above. Score is kept on this device only.</p>
+  </section>
+</div></main>
+
+<script>
+{
+// [topic, question, answer, section, page, note?]
+const R = [
+["Setup & Timeline","Both players have a unit with starting Timeline 1. Who acts first?","Each player rolls one attack die; the higher roll plays first.","Setup, step 7; Setting up the Timeline track","6, 10"],
+["Setup & Timeline","Two of my units have the same starting Timeline value. Which one activates first?","You stack their tokens in any order you like at setup. The token on top activates first.","Setting up the Timeline track","9"],
+["Setup & Timeline","After paying a TL cost, my unit lands on a space already holding one of my units. Where does its token go?","On the bottom of the stack, so it activates after the allies already on that space.","Timeline Costs","12"],
+["Setup & Timeline","Both players have units on the same Timeline space mid-game. Who activates first?","Players alternate activations, and the player who acted most recently acts last. (A roll-off is used only if this happens on the game's first activation.)","Progressing Through the Timeline","10–11"],
+["Setup & Timeline","When exactly is a TL cost paid?","Immediately after declaring the action, before it is resolved.","Timeline Costs","11"],
+["Setup & Timeline","Zeong is on Timeline 8 and attacks with a TL 4 weapon. Where does its token go?","Advance to 10, wrap to space 1, keep counting: it ends on space 2.","Timeline Costs (Zeong example)","11–12","Rounds run in order, so round 2 of this Phase has already passed: Zeong next acts in the next Phase."],
+["Setup & Timeline","What happens if a unit spends more than 10 TL in one activation?","It advances into the next Phase and won't act again until then.","Timeline Costs","12"],
+["Setup & Timeline","When does a Phase end?","When all units acting in round 10 have finished, or when no tokens are left on any round of the current Phase.","Ending a Phase","12"],
+["Setup & Timeline","What happens at the end of Phase 1?","Resolve Phase 1 scenario Objectives and score VP, each player draws three new Tactics cards, then Phase 2 begins.","Ending a Phase","12"],
+["Setup & Timeline","The game ends tied on VP. Who wins?","The last player to act during the game.","Victory Points (VP)","44"],
+["Setup & Timeline","When and in what order are setup abilities resolved?","During setup, before the game begins, in activation order starting with the first player. A player with several resolves them in any order.","Setup, step 8; Setup Abilities","6, 33"],
+["Setup & Timeline","How many rounds are in a game?","Two Phases of 10 rounds each: 20 rounds in total.","Object of the Game","9"],
+
+["Deploy & Activate","Where does a unit deploy?","On the same hex as your Base, or adjacent to the middle hex of your Carrier. It then activates immediately.","Deploying your Units","12"],
+["Deploy & Activate","Can a freshly deployed unit end its activation on the Base hex?","No. Units cannot end movement on a Base; it must move at least one hex before ending its activation.","Deploying your Units","12"],
+["Deploy & Activate","My deployment hexes are all blocked by enemies. What now?","Pick a hex you could normally deploy on, treat it as empty, deploy, and immediately Advance to a legal hex. If there is no legal hex to Advance to either, the unit spends 2 TL to Energize and stays in Reserve until its next activation.","Deploying your Units","13"],
+["Deploy & Activate","Can I attack or apply a status effect to a unit in my opponent's Reserve?","No. Units in Reserve cannot be targeted by attacks or gain status effects.","Deploying your Units; Glossary: Reserve","13, 52"],
+["Deploy & Activate","A unit's ability changes how it redeploys. Does it apply the first time it deploys?","No. Redeploy abilities don't affect the first deployment.","Deploying your Units","13"],
+["Deploy & Activate","Must a unit take a Primary Action every activation?","Yes, exactly one: Attack, Dash, Energize or Rescue. Abilities can grant additional actions.","Activating your Units","13–14"],
+["Deploy & Activate","Is Advance a Primary Action?","No. Advance (up to 3 hexes) is the basic move and sits outside the Primary Action. Cards or abilities that let a unit Advance are in addition to its normal Advance.","Advance","13"],
+["Deploy & Activate","What do Dash, Energize and Rescue cost and do?","Each costs 2 TL. Dash: move up to 2 hexes. Energize: gain 1 Energy. Rescue: rescue an adjacent allied Garrison and score 2 VP.","You Must Choose one Primary Action","13–14"],
+["Deploy & Activate","An ability reduces my Dash to 0 TL. Have I used my Primary Action?","No. An action reduced to 0 TL counts as an additional action of its type.","Additional Actions","14"],
+["Deploy & Activate","How many Tactics cards can I play per activation?","Up to one.","Play a Tactics Card","14"],
+["Deploy & Activate","How often can a unit use each Command ability?","Once per activation, only while activating that unit, and not in the middle of another action unless the ability says so.","Use Command Abilities; Command Abilities","14, 30"],
+["Deploy & Activate","Can I look through my opponent's discard pile?","Yes, any player may review any discard pile at any time.","Play a Tactics Card","14"],
+["Deploy & Activate","I Energized this activation. Can I spend that Energy on an ability right away?","Yes, abilities can use Energy gained the same activation, but the Energy must be spent by the unit using the ability.","Abilities Requiring Energy","34"],
+["Deploy & Activate","I play a Signature attack card like Epic Shot. Can I also make my normal weapon attack?","No, unless the card says otherwise. An attack ability with a unique weapon takes the place of the Primary Attack Action.","Attack Abilities","31–32"],
+["Deploy & Activate","An ability lets me make an additional attack with a weapon already on my unit card. Does that replace my Primary Attack?","No. It is in addition to the Primary Attack Action unless the ability says otherwise.","Attack Abilities","32"],
+["Deploy & Activate","What does the keyword \"Primary\" on a Tactics card mean?","Playing the card counts as the active unit's Primary Action for that activation.","Glossary: Primary","51"],
+["Deploy & Activate","My unit is defeated during its own activation. What happens to the rest of its activation?","It ends immediately.","Defeated Units","29"],
+
+["Movement","Can I move one hex, attack, then keep moving?","No. You must finish moving before taking another action.","Moving","15"],
+["Movement","Can I move out and come back to the hex I started in?","No. If you choose to move, you can't end in your starting hex.","Moving","15"],
+["Movement","Can I move through allies? Through enemies?","Through allies and allied structures, yes. Not through enemy units, Garrisons, Carriers or structures. You can't end in a hex with any other unit or structure.","Moving","15"],
+["Movement","My unit is Engaged. How far can it Advance?","Movement started while Engaged has a −1 hex penalty, so a basic Advance becomes 2 hexes.","Engagement","16"],
+["Movement","Does a Speed Upgrade increase Dash distance?","No. Speed only affects Advance.","Speed Increases","16"],
+["Movement","What does it cost to move from ground level straight up to height 2?","3 movement: 1 for the hex plus 1 for each level gained.","Elevation (example)","17–18"],
+["Movement","Does moving down to lower elevation cost extra?","No.","Elevation","17"],
+["Movement","Can a unit on ground level Jump?","No. Jumping happens only when a unit starts a move on elevated terrain. It then uses its starting elevation, can cross gaps and pass over enemies below, and pays extra only for going higher than where it started.","Jumping","18"],
+["Movement","An enemy is adjacent to me but one level lower. Am I Engaged with it?","No. Engagement needs the same elevation.","Engagement","16–17"],
+["Movement","How do multi-hex units end a move?","All their hexes must be on the same elevation.","Moving","15"],
+["Movement","Do I pick up an Upgrade or Energy by moving through its hex?","No. You must end a movement action in that hex, or deploy directly into it.","Collecting Upgrades and Energy on the Map","37"],
+["Movement","How does water affect movement?","Any move action started while in water has a −1 hex penalty. Debris fields work the same way.","Water; Debris Fields","39"],
+["Movement","Can a unit cross Impassable Terrain?","Only with Hover, and no unit may end its movement there.","Impassable Terrain","39"],
+["Movement","What does Hover do?","The unit ignores terrain and elevation penalties while moving, and can move through Impassable Terrain.","Glossary: Hover; Impassable Terrain","50, 39"],
+["Movement","Which effects count as movement for triggers?","Advance, Dash, Move, Pull, Push, Reposition and Swap.","Glossary: Movement Types","50"],
+
+["Range & LoS","Does elevation change the range to a target?","No. Elevation and terrain don't affect range, only Line of Sight.","Range","20"],
+["Range & LoS","\"Range 3\" versus \"within 3 hexes\": what's the difference?","A stated range needs Line of Sight. \"Within X hexes\" does not.","Within Range [x] versus Within [x] Hexes","20"],
+["Range & LoS","Do I need Line of Sight for an adjacent target?","No. Line of Sight doesn't apply to adjacent allies or enemies.","Line of Sight","20"],
+["Range & LoS","Do my own units block my Line of Sight?","No. Allied units, Garrisons and structures never block. Enemies block only when at the same elevation as both attacker and target.","Glossary: Line of Sight","50"],
+["Range & LoS","My LoS line runs exactly between two hexes. Which counts?","The acting player chooses.","Line of Sight","21"],
+["Range & LoS","Attacker and target are at different elevations. What blocks LoS?","Terrain higher than both, plus any terrain, enemy or enemy structure (other than the target) at the elevation of whichever unit is on higher ground.","Line of Sight","21"],
+["Range & LoS","Does an enemy Base block Line of Sight?","Yes, if it's at the same elevation as both units. Your own Base doesn't block you.","Line of Sight (examples)","21–22"],
+["Range & LoS","Can I shoot over an enemy at a lower elevation than me?","Yes. An enemy that isn't at the same elevation as both units doesn't block on its own; check the higher-ground rule.","Line of Sight (examples)","21, 23"],
+["Range & LoS","How does Line of Sight work for area of effect (AoE) attacks?","Targets must still be in range and LoS (unless the weapon ignores LoS), but AoE attacks ignore units and Garrisons when checking LoS.","Area of Effect Attacks","25"],
+["Range & LoS","Can I leave an enemy out of my AoE pattern's hexes?","No. Every enemy in LoS inside the chosen hexes is targeted; you can't exclude eligible enemies.","Area of Effect Attacks","25"],
+["Range & LoS","Oggo uses Artillery Support when an ally attacks. Whose Line of Sight matters?","Oggo needs LoS to the enemy being attacked, not to its ally.","Choose a Target (Oggo example)","24"],
+["Range & LoS","I'm Engaged with one enemy. Can I shoot a different enemy?","Only if the attack also targets at least one enemy you're Engaged with. An AoE that includes an Engaged enemy is fine.","Engagement","16, 25"],
+["Range & LoS","Do abilities need Line of Sight?","Abilities need LoS unless stated otherwise; in particular, any ability with a stated range needs it.","Glossary: Ability; Choose a Target","47, 24"],
+
+["Attacks & Dice","What is the attack sequence?","1 Declare. 2 Choose attack, check range and LoS. 3 Pay TL. 4 Before-roll Responses. 5 Roll. 6 After-roll Responses (Disarm triggers here). 7 Critical hit effects. 8 Damage minus Shields (Fracture; defeat). 9 After-damage Responses.","Attack Timing and Responses","26"],
+["Attacks & Dice","Can I use a Command ability halfway through an attack to boost it?","Use any abilities you want before the attack starts: many can't be used during an attack.","Declare an Attack","19"],
+["Attacks & Dice","What do I need to roll to hit?","4 or more on each d10, before modifiers.","Hits, Misses, and Accuracy Modifiers","28"],
+["Attacks & Dice","With +2 Accuracy, does a roll of 1 hit?","No. A 1 always misses. Accuracy doesn't change rolls of 1, 9 or 10.","Hits, Misses, and Accuracy Modifiers","28"],
+["Attacks & Dice","With +2 Accuracy, does a natural 8 become a critical hit?","No. Accuracy never turns lower rolls into crits; you need a natural 9 or 10.","Hits, Misses…; Critical Hits","28–29"],
+["Attacks & Dice","With −3 Accuracy, does a natural 9 still hit?","Yes. Critical hits succeed regardless of Accuracy modifiers.","Critical Hits","29"],
+["Attacks & Dice","What Accuracy modifier does elevation give?","Targeting a higher unit: −1. Targeting a lower unit: +1.","Elevation and Accuracy","28, 38"],
+["Attacks & Dice","I'm on higher ground shooting a target in water. Net Accuracy?","0. The +1 for higher ground cancels the −1 for a target in water.","Elevation and Accuracy (example)","28"],
+["Attacks & Dice","Both attacker and target are in water. Accuracy?","−2 (−1 for attacking from water, −1 for a target in water). Debris fields work the same.","Water; Debris Fields","39"],
+["Attacks & Dice","Both units are inside Minovsky Particles, non-adjacent. Is it −4?","No, −2. Minovsky penalties don't stack, and adjacent attacks aren't affected.","Minovsky Particles","39"],
+["Attacks & Dice","I roll three 9s. Does my weapon's crit effect trigger three times?","No, once per attack unless the effect says otherwise. Some effects need several crits to trigger.","Critical Hits","29"],
+["Attacks & Dice","How many rolls does an AoE attack make?","One roll for all targets. Hits are then worked out per target, including terrain Accuracy for each.","Attack Rolls with Additional Targets or Areas of Effect","26–27"],
+["Attacks & Dice","My AoE hits two units. A card gives +2 Strength against higher targets, but only one target is higher. Does it apply?","Yes, to the whole attack. Strength or Accuracy modifiers from abilities that apply to any target apply to all targets.","Attack Rolls with Additional Targets (example)","26–27"],
+["Attacks & Dice","Wing Gundam Zero's Zero System crits on 7 or 8. Isn't that against the rules?","No. Crit values can change when an ability specifies it; Zero System is an Ongoing ability.","Ongoing Abilities; Critical Hits","32, 29"],
+["Attacks & Dice","How many dice do I roll?","The weapon's Strength, plus or minus modifiers such as Strength Upgrades.","Attack Rolls; Strength Upgrades","26, 38"],
+
+["Damage & Status","Shields stop all the damage. Does my crit effect still apply?","Yes.","Damage and Shields","29"],
+["Damage & Status","A damage-reduction ability and Shields both apply. Which comes first?","Damage reduction first; Shields last, after all other effects.","Damage and Shields; Shield Upgrades","29, 38"],
+["Damage & Status","When do Shields come back after blocking damage?","They flip face down when used and reactivate at the start of that unit's next activation. Shields also reactivate when redistributed or taken.","Shield Upgrades; Redistributing…","37–38"],
+["Damage & Status","Do Shields stop collision damage?","Yes.","Glossary: Collision Damage","48"],
+["Damage & Status","What happens when a unit is defeated?","Opponent scores its VP. Remove it to Reserve, move its TL token 2 spaces forward, reset HP, remove status effects. Keep Energy and Upgrades. It redeploys next time it would act.","Defeated Units","29"],
+["Damage & Status","A Fractured unit takes 2 combat damage. Does Fracture trigger?","No. It needs 3+ combat damage from a single attack; then +3 damage is added and Fracture is removed. Direct ability damage never triggers it.","Fracture","35"],
+["Damage & Status","When does Disarm apply, and what does it do?","On the unit's next attack, after dice are rolled and after the attacker's other after-roll abilities: re-roll every hit, and no crit effects that attack. Then remove it.","Disarm; Attack Timing","35, 26"],
+["Damage & Status","Does Slow stop a Dash?","No. Slow only makes the next Advance move 0 hexes, then it is removed.","Slow","35"],
+["Damage & Status","Can a unit have two Slow tokens?","No. Only one instance of a given status effect at a time.","Status Effects","34"],
+["Damage & Status","Can Garrisons or Remote Weapon Systems get status effects?","No. Status effects affect units and Carriers only.","Status Effects; Glossary: RWS","34, 51"],
+["Damage & Status","What's the difference between combat and non-combat damage?","Combat: hits from dice, crit effects that modify attack damage, and Fracture. Everything else, including collision damage, is non-combat.","Glossary: Combat / Non-Combat Damage","48, 50"],
+["Damage & Status","Can a Repair take a unit above its max HP?","No.","Glossary: Repair","51"],
+
+["Push & Pull","An enemy would be Pushed up onto higher terrain. What happens?","It can't go up. It collides, takes 2 damage, and the Push ends.","Push","35"],
+["Push & Pull","A Pushed enemy runs into another unit. Who takes damage?","Every ally and enemy involved takes 2 damage, and the Push ends.","Push","35"],
+["Push & Pull","Do Engagement or terrain penalties reduce Push or Pull distance?","No.","Push; Pull","35–36"],
+["Push & Pull","Each hex of a Push must be…?","Further from the source than the previous hex (count hexes to check). For Pull, each hex must be closer.","Push; Pull","35–36"],
+["Push & Pull","Can I Pull an enemy that's already adjacent to me?","Not if it's at the same elevation.","Pull","36"],
+["Push & Pull","Is Pull mandatory?","No, Pull is optional. If you Pull, use the shortest path; if two paths are equally short, either is fine.","Pull (example)","37"],
+["Push & Pull","My attack defeats a unit and also Pushes it. Does it still collide?","Yes. Defeated units still collide.","Glossary: Collision Damage","48"],
+["Push & Pull","A unit carrying an Objective is Pushed. What happens to the Objective?","It drops on the hex the unit was in when Pushed. Same for Pulled or Dashing units, and for a defeated carrier.","Picking up Objectives","46"],
+["Push & Pull","Can a Carrier be Pushed or Pulled?","No. Carriers can't be moved by any ability or effect.","Moving Carriers","43"],
+
+["Abilities & Responses","Both players want to respond to the same attack step. Who goes first?","The attacking player's abilities resolve first, then the defender's.","Attack Timing and Responses","26"],
+["Abilities & Responses","Outside attacks, who decides first whether to respond to a trigger?","The player currently activating a unit.","Response Abilities","31"],
+["Abilities & Responses","My AoE damages two enemies. Can my Response ability trigger twice?","Yes. Each unit hit is a separate trigger. You can't use the same ability twice on a single trigger.","Response Abilities (Oggo example)","31"],
+["Abilities & Responses","One effect says a unit can do something; another says it can't. Which wins?","\"Can't\" wins.","Cards and Abilities","30"],
+["Abilities & Responses","An ability can't be fully resolved. What do I do?","Resolve as much of it as possible, effects in printed order.","Cards and Abilities","30"],
+["Abilities & Responses","When can a Response be used?","As soon as its condition is met, whoever is acting. Resolve it entirely before resuming.","Response Abilities","30–31"],
+["Abilities & Responses","Do Ongoing abilities need Energy or activation?","No. They're active from the start of the game.","Ongoing Abilities","32"],
+["Abilities & Responses","Challenge: what if the ally can't swap positions?","Challenge doesn't resolve and the original ally stays the target.","Glossary: Challenge","48"],
+["Abilities & Responses","Who is the source of a Signature Tactics card's effect?","The unit named on the card.","Glossary: Signature Tactics Cards","52"],
+["Abilities & Responses","What does Fueled do?","Each time the unit deploys, it gains 1 Energy.","Glossary: Fueled","49"],
+
+["Squad & Deck","Can I field two copies of the same unit?","Not with the same unit card number unless it's Mass Produced. Different versions (e.g. Gundam Legendary Hero and Gundam Elite Mobile Suit) are fine.","Building your Squad; Targeting Restrictions","40–41"],
+["Squad & Deck","What must I do when fielding several copies of a Mass Produced unit?","Make each model and its Timeline token clearly distinguishable and linked to its card, e.g. by paint or base markings.","Multiple Copies of Mass Produced Units","40"],
+["Squad & Deck","What are the Tactics deck rules?","Exactly 9 cards, one copy each. Signature cards need the unit with the matching title. Trait cards need at least one unit with that trait.","Building your Deck","40–41"],
+["Squad & Deck","My opponent also runs Gundam, Legendary Hero. Can my Epic Shot be used with their Gundam?","No. The named unit must be your own unit with the matching title.","Targeting Restrictions","41"],
+["Squad & Deck","How many cards do I draw, and when?","3 at the start and 3 at the end of Phase 1, leaving 3 in the deck. If the deck is empty, you can't draw.","Other Tactics Deck Rules","41"],
+["Squad & Deck","How big is the deck in a 3-Phase game?","12 cards: add 3 for each Phase beyond two.","Other Tactics Deck Rules","42"],
+["Squad & Deck","Can a unit exceed its listed number of unique components?","No. When a deployed component is removed, it returns to that unit's supply.","Units with Unique Components","42"],
+
+["Carriers","Where do units deploy from a Carrier?","Adjacent to the Carrier's middle hex, at any elevation; then they activate immediately.","Deploying from Carriers","42–43"],
+["Carriers","Does a Carrier cause Engagement?","No, and it can't be Engaged.","Moving Carriers","43"],
+["Carriers","Where are a Carrier's range and Line of Sight measured from?","Its front hex. Its own other hexes block its LoS.","Attacking with Carriers","43"],
+["Carriers","What happens when a Carrier is defeated?","It's disabled: stays on the board, its TL token is removed, it can't activate. Units can still deploy from it. It still blocks movement and LoS but no longer contests Objectives.","Disabling Enemy Carriers","43"],
+["Carriers","Do terrain penalties affect a Carrier's movement?","No. Carriers ignore units, Garrisons and terrain penalties when moving, but must end clear of units and Garrisons with all hexes at one elevation.","Moving Carriers","43"],
+["Carriers","A Carrier is partly in Minovsky Particles. Does it get the penalty?","Only for the parts inside. Its attacks use the front hex, and attacks against it use the hex targeted.","Carriers and Unique Terrain","43–44"],
+
+["Objectives & VP","How do I contest an Objective?","End your activation on or adjacent to it. You succeed if more of your units than enemy units are on or adjacent to it.","Controlling Objectives","45"],
+["Objectives & VP","What does a successful contest do?","Neutral Objective: you capture it. Enemy-controlled Objective: it returns to neutral.","Controlling Objectives","45–46"],
+["Objectives & VP","Do I need to stay next to an Objective to keep control?","No. It stays yours until the opponent wins a contest.","Controlling Objectives","46"],
+["Objectives & VP","My unit is moved next to an Objective outside its activation. Does it contest?","No. Units contest only when ending their own activation there, unless an effect says otherwise.","Controlling Objectives","46"],
+["Objectives & VP","An effect says \"capture\" an Objective. Do I still need to win a contest?","No. You take control immediately, whatever the units nearby or the Objective's state.","Capturing Objectives","46"],
+["Objectives & VP","How do Garrisons work?","1 hit point each; defeating an enemy Garrison scores 2 VP. Rescuing an adjacent allied Garrison costs 2 TL and scores 2 VP.","Garrisons","45"],
+["Objectives & VP","Is a Garrison a \"unit\" for effects that target enemy units?","No. But enemy Garrisons block LoS and movement and cause Engagement like units, and direct damage not limited to units can defeat them.","Attacking Garrisons; Garrisons, Line of Sight…","45"],
+["Objectives & VP","Do Remote Weapon Systems block LoS or contest Objectives?","No. RWS don't block LoS or movement, cause no Engagement and don't contest. They can be attacked, Pushed and Pulled, and units can't end on them.","Glossary: Remote Weapon System","51"],
+["Objectives & VP","A Reinforcement is defeated. Can it come back?","No. Remove the token and its Timeline token; Reinforcements can't redeploy.","Glossary: Reinforcements","51"],
+["Objectives & VP","How do I pick up a carryable Objective?","End movement on it (or deploy onto it), then put its token on that unit's card.","Picking up Objectives","46"]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cats=["All",...new Set(R.map(r=>r[0]))];
+let cat="All",term="",allOpen=false;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+$("#sub").textContent=R.length+" rulings. Every answer cites the Official Core Rulebook v1.2 (updated 6 Nov 2026) by section and page.";
+$("#chips").innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+
+const ansHTML=(r)=>`<p>${esc(r[2])}</p>${r[5]?`<p class="note">Ruling note: ${esc(r[5])}</p>`:''}<span class="ref">${esc(r[3])} <b>p.${esc(r[4])}</b></span>`;
+
+function list(){
+  const t=term.toLowerCase();
+  return R.map((r,i)=>({r,i})).filter(({r})=>(cat==="All"||r[0]===cat)&&(!t||(r[1]+" "+r[2]+" "+r[3]).toLowerCase().includes(t)));
+}
+function renderBrowse(){
+  const L=list();
+  $("#count").textContent=L.length+" of "+R.length+" questions";
+  $("#browse").innerHTML=L.length?L.map(({r,i})=>`<article class="card${allOpen?' open':''}" id="q${i+1}">
+    <button class="qb" aria-expanded="${allOpen}"><span class="num">Q${i+1}</span><span><span class="qt">${esc(r[1])}</span><span class="cat">${esc(r[0])}</span></span></button>
+    <div class="ans">${ansHTML(r)}</div></article>`).join(''):`<p class="empty">No questions match. Try another word or topic.</p>`;
+  $("#openAll").textContent=allOpen?"Hide all":"Show all";
+}
+$("#browse").addEventListener("click",e=>{const b=e.target.closest(".qb");if(!b)return;const c=b.parentElement;c.classList.toggle("open");b.setAttribute("aria-expanded",c.classList.contains("open"))});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderBrowse();newRound()});
+$("#q").addEventListener("input",e=>{term=e.target.value.trim();renderBrowse();newRound()});
+$("#openAll").addEventListener("click",()=>{allOpen=!allOpen;renderBrowse()});
+
+// Quiz
+let S=store.get("ga-qa-score",{ok:0,no:0,missed:[]}),deck=[],cur=null,onlyMissed=false;
+function newRound(){
+  let L=list().map(x=>x.i);
+  if(onlyMissed)L=L.filter(i=>S.missed.includes(i));
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  deck=L;next();
+}
+function next(){
+  cur=deck.shift();const qz=$("#qz");qz.classList.remove("show");
+  if(cur===undefined){
+    $("#qzCat").textContent="";$("#qzNum").textContent="";
+    $("#qzQ").textContent=onlyMissed&&!S.missed.length?"No missed questions. Nice work.":"Round complete.";
+    $("#qzA").innerHTML="";$("#qzBtns").innerHTML=`<button class="pri" data-a="again">Start a new round</button>`;
+  }else{
+    const r=R[cur];
+    $("#qzCat").textContent=r[0];$("#qzNum").textContent="Q"+(cur+1);
+    $("#qzQ").textContent=r[1];$("#qzA").innerHTML=ansHTML(r);
+    $("#qzBtns").innerHTML=`<button class="pri" data-a="show">Show answer</button>`;
+  }
+  score();
+}
+function score(){$("#sOk").textContent=S.ok;$("#sNo").textContent=S.no;$("#sLeft").textContent=deck.length+(cur===undefined?0:1)}
+$("#qzBtns").addEventListener("click",e=>{
+  const a=e.target.closest("button")?.dataset.a;if(!a)return;
+  if(a==="show"){$("#qz").classList.add("show");$("#qzBtns").innerHTML=`<button class="ok" data-a="ok">Got it</button><button class="no" data-a="no">Missed</button>`}
+  else if(a==="ok"){S.ok++;S.missed=S.missed.filter(i=>i!==cur);store.set("ga-qa-score",S);next()}
+  else if(a==="no"){S.no++;if(!S.missed.includes(cur))S.missed.push(cur);store.set("ga-qa-score",S);next()}
+  else if(a==="again")newRound();
+});
+$("#onlyMissed").addEventListener("click",e=>{onlyMissed=!onlyMissed;e.target.setAttribute("aria-pressed",onlyMissed);newRound()});
+$("#reset").addEventListener("click",()=>{S={ok:0,no:0,missed:[]};store.set("ga-qa-score",S);newRound()});
+
+function mode(m){
+  $("#tBrowse").setAttribute("aria-pressed",m==="browse");$("#tQuiz").setAttribute("aria-pressed",m==="quiz");
+  $("#browse").style.display=m==="browse"?"":"none";$("#quiz").style.display=m==="quiz"?"block":"none";
+  $("#openAll").style.display=m==="browse"?"":"none";
+  try{if(location.hash!=="#"+m&&!(m==="browse"&&!location.hash))history.replaceState(null,"","#"+m)}catch(e){}
+}
+$("#tBrowse").addEventListener("click",()=>mode("browse"));
+$("#tQuiz").addEventListener("click",()=>mode("quiz"));
+window.addEventListener("hashchange",()=>mode(location.hash==="#quiz"?"quiz":"browse"));
+renderBrowse();newRound();mode(location.hash==="#quiz"?"quiz":"browse");
+}
+</script>
+</body>
+</html>
