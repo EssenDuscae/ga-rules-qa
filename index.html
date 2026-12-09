@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GA Rules Q&amp;A</title>
-<meta name="claude:search" content="A rules question-and-answer bank for the Gundam Assemble tabletop game, with every answer tied to a section and page of the Core Rulebook v1.2. Browse and search questions by topic, tap to reveal answers, or switch to quiz mode to test yourself and track misses. Like a judge's FAQ or rules flashcards.">
+<meta name="claude:search" content="A rules question-and-answer bank for the Gundam Assemble tabletop game, with every answer tied to a section and page of the Core Rulebook v1.2. Browse and search questions by topic, tap to reveal answers, or switch to quiz mode to test yourself and track misses. A Line of Sight checker lets you place units, enemies and terrain heights on a hex board and see whether the shot is clear or blocked. Like a judge's FAQ, rules flashcards and LoS tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <div class="tabs" role="group" aria-label="Mode">
     <button id="tBrowse" aria-pressed="true">Browse</button>
     <button id="tQuiz" aria-pressed="false">Quiz me</button>
+    <button id="tLos" aria-pressed="false">LoS check</button>
   </div>
 </div></header>
 
@@ -59,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .count{font-size:13px;color:var(--mute);margin:4px 0 0}
 </style>
-<div class="bar"><div class="wrap">
+<div class="bar" id="bar"><div class="wrap">
   <div class="srch">
     <input id="q" type="search" placeholder="Search: shields, push, line of sight…" aria-label="Search questions">
     <button id="openAll">Show all</button>
@@ -124,6 +125,50 @@ main{padding:14px 0 40px}
       <button id="reset">Reset score</button>
     </div>
     <p class="count">Quiz uses the topic filter above. Score is kept on this device only.</p>
+  </section>
+
+<style>
+#los{display:none}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;color:#fff;background:var(--good)}
+.verdict.bad{background:var(--red)}.verdict.na{background:var(--mute)}
+.verdict b{font:700 clamp(24px,7vw,32px)/1 "Chakra Petch",sans-serif}
+.verdict span{font-size:14px;line-height:1.35}
+.stats{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+.stats div{flex:1 1 100px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font:700 18px "Chakra Petch",sans-serif;color:var(--ink)}
+.boardbox{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:6px}
+#board{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+#board polygon{stroke:light-dark(#8a93a8,#3a4563);stroke-width:1;cursor:pointer}
+#board .crossed{stroke:var(--blue);stroke-width:3}
+#board .blk{stroke:var(--red);stroke-width:4}
+#board text{pointer-events:none;font-family:"Chakra Petch",sans-serif}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tools button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;padding:4px}
+.tools button[aria-pressed=true]{outline:3px solid var(--yel);outline-offset:-1px}
+.tools i{width:18px;height:18px;border-radius:50%;display:block;font:700 11px/18px "Chakra Petch";color:#fff;font-style:normal}
+.tools i.sq{border-radius:3px}
+.lrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.lrow button,.lrow label{flex:1 1 140px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.lrow input{width:20px;height:20px}
+#why{margin:10px 0 0;padding:0;list-style:none}
+#why li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px}
+.help{font-size:13px;color:var(--mute)}
+</style>
+  <section id="los">
+    <div class="verdict" id="verdict"><b id="vB"></b><span id="vS"></span></div>
+    <div class="stats">
+      <div><b id="stRange">–</b>Range (hexes)</div>
+      <div><b id="stAcc">–</b>Elevation Accuracy</div>
+    </div>
+    <div class="boardbox"><svg id="board" role="img" aria-label="Hex board for Line of Sight check"></svg></div>
+    <div class="tools" id="tools" role="group" aria-label="Place on board"></div>
+    <div class="lrow">
+      <label><input type="checkbox" id="aoe"> AoE attack</label>
+      <button id="swap">Swap: check from target</button>
+      <button id="clearB">Clear board</button>
+    </div>
+    <ul id="why"></ul>
+    <p class="help">Tap a tool, then tap hexes. <b>Height</b> raises a hex 0→1→2→3→0, and units stand at their hex's height. "Enemy" and "Ally" are from the attacker's side. A blue outline marks hexes the line passes through; a red outline marks hexes that block. If the line runs exactly between two hexes, both sides are checked and the attacker gets the clear one. Rules: Line of Sight, p.20–23; AoE, p.25.</p>
   </section>
 </div></main>
 
@@ -330,16 +375,110 @@ $("#qzBtns").addEventListener("click",e=>{
 $("#onlyMissed").addEventListener("click",e=>{onlyMissed=!onlyMissed;e.target.setAttribute("aria-pressed",onlyMissed);newRound()});
 $("#reset").addEventListener("click",()=>{S={ok:0,no:0,missed:[]};store.set("ga-qa-score",S);newRound()});
 
+// ---------- Line of Sight calculator ----------
+const COLS=9,ROWS=9,HR=26,SQ=Math.sqrt(3);
+const TOOLS=[
+ {k:"A",l:"Attacker",c:"#1d4fb8",t:"A"},{k:"T",l:"Target",c:"#c8202f",t:"T"},
+ {k:"EU",l:"Enemy unit / Garrison",c:"#7a1020",t:"E"},{k:"ES",l:"Enemy Base",c:"#7a1020",t:"B",sq:1},
+ {k:"AU",l:"Ally unit / Garrison",c:"#3c6fd8",t:"a"},{k:"AS",l:"Ally Base",c:"#3c6fd8",t:"b",sq:1},
+ {k:"H",l:"Height +1",c:"#8a6a3c",t:"▲",sq:1},{k:"X",l:"Erase",c:"#5b6478",t:"×"}];
+const PT=Object.fromEntries(TOOLS.map(t=>[t.k,t]));
+const HFILL=["light-dark(#eef1f6,#1b2238)","light-dark(#d9b98a,#6b5230)","light-dark(#9cc57a,#3f6b2c)","light-dark(#6f9d55,#2b4a1e)"];
+const key=(c,r)=>c+","+r;
+const ax=(c,r)=>({q:c,r:r-(c-(c&1))/2});
+const center=(c,r)=>({x:HR+1.5*HR*c,y:SQ/2*HR+SQ*HR*(r+0.5*(c&1))});
+const cdist=(a,b)=>{const A=ax(...a),B=ax(...b);return (Math.abs(A.q-B.q)+Math.abs(A.r-B.r)+Math.abs((-A.q-A.r)-(-B.q-B.r)))/2};
+function cround(x,y,z){let rx=Math.round(x),ry=Math.round(y),rz=Math.round(z);const dx=Math.abs(rx-x),dy=Math.abs(ry-y),dz=Math.abs(rz-z);
+ if(dx>dy&&dx>dz)rx=-ry-rz;else if(dy>dz)ry=-rx-rz;else rz=-rx-ry;return [rx,ry,rz]}
+const toOff=(x,z)=>[x,z+(x-(x&1))/2];
+// hexes the line passes through, nudged to one side (s=+1) or the other (s=-1)
+function lineHexes(a,b,s){
+ const A=ax(...a),B=ax(...b),e=1e-6*s;
+ const a3=[A.q+e,-A.q-A.r+2*e,A.r-3*e],b3=[B.q+e,-B.q-B.r+2*e,B.r-3*e];
+ const N=Math.max(1,cdist(a,b))*40,out=new Map();
+ for(let i=0;i<=N;i++){const t=i/N;const [x,y,z]=cround(a3[0]+(b3[0]-a3[0])*t,a3[1]+(b3[1]-a3[1])*t,a3[2]+(b3[2]-a3[2])*t);
+  const [c,r]=toOff(x,z);const k=key(c,r);if(c<0||r<0||c>=COLS||r>=ROWS||k===key(...a)||k===key(...b))continue;out.set(k,[c,r])}
+ return [...out.values()];
+}
+const DEF={h:{"3,2":1,"3,3":1,"4,2":1,"4,3":2,"5,3":1},p:{"1,6":"A","6,2":"T","4,5":"EU","3,5":"AU"}};
+let LB=store.get("ga-los-board",null)||JSON.parse(JSON.stringify(DEF)),tool="EU";
+const posOf=k=>{for(const [kk,v] of Object.entries(LB.p))if(v===k)return kk.split(",").map(Number);return null};
+const hOf=(c,r)=>LB.h[key(c,r)]||0;
+
+function check(){
+ const a=posOf("A"),t=posOf("T"),aoe=$("#aoe").checked;
+ if(!a||!t)return {state:"na",msg:"Place an Attacker and a Target."};
+ const d=cdist(a,t),ea=hOf(...a),et=hOf(...t),hi=Math.max(ea,et),acc=et>ea?"−1":et<ea?"+1":"0";
+ const base={d,acc,ea,et};
+ if(d===1)return {...base,state:"ok",msg:"Adjacent target: Line of Sight doesn't apply (p.20).",sides:[{hexes:[],blocks:[]}]};
+ const evalSide=s=>{const hexes=lineHexes(a,t,s),blocks=[];
+  for(const [c,r] of hexes){const k=key(c,r),hh=hOf(c,r),p=LB.p[k];
+   const enemyBody=(p==="EU"&&!aoe)||p==="ES";
+   if(hh>hi)blocks.push([k,`Terrain at height ${hh} is higher than both attacker (${ea}) and target (${et}).`]);
+   else if(ea===et&&enemyBody&&hh===ea)blocks.push([k,`${PT[p].l} sits at the same height (${hh}) as both units.`]);
+   else if(ea!==et&&hh===hi&&hh>0)blocks.push([k,p&&enemyBody?`${PT[p].l} on height ${hh}, level with the unit on higher ground.`:`Terrain at height ${hh}, level with the unit on higher ground.`]);
+  }
+  return {hexes,blocks}};
+ const S1=evalSide(1),S2=evalSide(-1);
+ const same=S1.hexes.map(h=>key(...h)).sort().join()===S2.hexes.map(h=>key(...h)).sort().join();
+ const clear=[S1,S2].find(s=>!s.blocks.length);
+ if(clear)return {...base,state:"ok",msg:same?"Nothing on the line blocks it.":"The line runs between hexes; the attacker picks the clear side (p.21).",sides:[clear]};
+ return {...base,state:"bad",msg:same?"Something on the line blocks it.":"The line runs between hexes, and both sides are blocked.",sides:same?[S1]:[S1,S2]};
+}
+
+function drawBoard(res){
+ const W=HR*2+1.5*HR*(COLS-1),H=SQ*HR*(ROWS+0.5);
+ const sv=$("#board");sv.setAttribute("viewBox",`-2 -2 ${W+4} ${H+4}`);
+ const crossed=new Set(),blk=new Set();
+ (res.sides||[]).forEach(s=>{s.hexes.forEach(h=>crossed.add(key(...h)));s.blocks.forEach(b=>blk.add(b[0]))});
+ let g="";
+ for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const {x,y}=center(c,r),k=key(c,r),h=hOf(c,r);
+  const pts=[0,1,2,3,4,5].map(i=>{const an=Math.PI/3*i;return (x+(HR-1)*Math.cos(an)).toFixed(1)+","+(y+(HR-1)*Math.sin(an)).toFixed(1)}).join(" ");
+  g+=`<polygon data-k="${k}" points="${pts}" style="fill:${HFILL[h]}" class="${blk.has(k)?'blk':crossed.has(k)?'crossed':''}"/>`;
+  if(h)g+=`<text x="${x-HR*0.55}" y="${y-HR*0.38}" font-size="10" fill="currentColor" opacity=".7">${h}</text>`;}
+ const a=posOf("A"),t=posOf("T");
+ if(a&&t){const A=center(...a),B=center(...t);g+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${res.state==='bad'?'#c8202f':'#11804a'}" stroke-width="2.5" stroke-dasharray="${res.state==='bad'?'6 4':''}" pointer-events="none"/>`}
+ for(const [k,v] of Object.entries(LB.p)){const [c,r]=k.split(",").map(Number),{x,y}=center(c,r),T=PT[v];
+  g+=T.sq?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="${T.c}" pointer-events="none"/>`:`<circle cx="${x}" cy="${y}" r="12" fill="${T.c}" stroke="#fff" stroke-width="2" pointer-events="none"/>`;
+  g+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${T.t}</text>`}
+ sv.innerHTML=g;
+}
+function renderLos(){
+ const res=check();drawBoard(res);
+ const v=$("#verdict");v.className="verdict"+(res.state==="bad"?" bad":res.state==="na"?" na":"");
+ $("#vB").textContent=res.state==="ok"?"CLEAR":res.state==="bad"?"BLOCKED":"—";
+ $("#vS").textContent=res.msg;
+ $("#stRange").textContent=res.d??"–";
+ $("#stAcc").textContent=res.acc===undefined?"–":res.acc+(res.ea!==res.et?` (${res.ea}→${res.et})`:"");
+ const why=[...new Set((res.sides||[]).flatMap(s=>s.blocks.map(b=>b[1])))];
+ $("#why").innerHTML=why.map(w=>`<li>${esc(w)}</li>`).join('');
+ store.set("ga-los-board",LB);
+}
+$("#tools").innerHTML=TOOLS.map(t=>`<button data-t="${t.k}" aria-pressed="${t.k===tool}"><i class="${t.sq?'sq':''}" style="background:${t.c}">${t.t}</i>${esc(t.l)}</button>`).join('');
+$("#tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tool=b.dataset.t;document.querySelectorAll("#tools button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#board").addEventListener("click",e=>{const p=e.target.closest("polygon");if(!p)return;const k=p.dataset.k;
+ if(tool==="H"){LB.h[k]=((LB.h[k]||0)+1)%4;if(!LB.h[k])delete LB.h[k]}
+ else if(tool==="X"){if(LB.p[k])delete LB.p[k];else delete LB.h[k]}
+ else{if(tool==="A"||tool==="T"){const old=posOf(tool);if(old)delete LB.p[key(...old)]}
+  LB.p[k]=LB.p[k]===tool?undefined:tool;if(!LB.p[k])delete LB.p[k]}
+ renderLos()});
+$("#aoe").addEventListener("change",renderLos);
+$("#swap").addEventListener("click",()=>{const m={A:"T",T:"A",EU:"AU",AU:"EU",ES:"AS",AS:"ES"};for(const k in LB.p)LB.p[k]=m[LB.p[k]];renderLos()});
+$("#clearB").addEventListener("click",()=>{LB={h:{},p:{}};renderLos()});
+
 function mode(m){
-  $("#tBrowse").setAttribute("aria-pressed",m==="browse");$("#tQuiz").setAttribute("aria-pressed",m==="quiz");
-  $("#browse").style.display=m==="browse"?"":"none";$("#quiz").style.display=m==="quiz"?"block":"none";
-  $("#openAll").style.display=m==="browse"?"":"none";
+  [["browse","#tBrowse"],["quiz","#tQuiz"],["los","#tLos"]].forEach(([n,b])=>$(b).setAttribute("aria-pressed",m===n));
+  $("#browse").style.display=m==="browse"?"":"none";$("#quiz").style.display=m==="quiz"?"block":"none";$("#los").style.display=m==="los"?"block":"none";
+  $("#openAll").style.display=m==="browse"?"":"none";$("#bar").style.display=m==="los"?"none":"";
+  if(m==="los")renderLos();
   try{if(location.hash!=="#"+m&&!(m==="browse"&&!location.hash))history.replaceState(null,"","#"+m)}catch(e){}
 }
+const fromHash=()=>({"#quiz":"quiz","#los":"los"})[location.hash]||"browse";
 $("#tBrowse").addEventListener("click",()=>mode("browse"));
 $("#tQuiz").addEventListener("click",()=>mode("quiz"));
-window.addEventListener("hashchange",()=>mode(location.hash==="#quiz"?"quiz":"browse"));
-renderBrowse();newRound();mode(location.hash==="#quiz"?"quiz":"browse");
+$("#tLos").addEventListener("click",()=>mode("los"));
+window.addEventListener("hashchange",()=>mode(fromHash()));
+renderBrowse();newRound();mode(fromHash());
 }
 </script>
 </body>
